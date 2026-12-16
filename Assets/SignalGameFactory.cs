@@ -53,7 +53,8 @@ namespace SignalRun
                     Box(x - 4, 122 + Wrap((int)(run.Elapsed * 19) + i * 5, 32), 6, 3, Rgb(0xd77834));
                 Halo(x, 114, 32, Copper, 0.1f);
             }
-            BlendPixels(0, 68, Width, 95, Ink, 0.30f);
+            for (int y = 35; y < Height; y++)
+                BlendPixels(0, y, Width, 1, Ink, 0.30f * Mathf.SmoothStep(0, 1, (y - 35) / 55f));
             Motes(Gold, 12, 2);
         }
 
@@ -193,7 +194,7 @@ namespace SignalRun
                 Box(end - 7, y + 3, 2, 6, steel);
                 Box(end + 6, y + 3, 2, 6, steel);
             }
-            BlendPixels(0, 34, Width, 122, Ink, 0.18f);
+            BlendPixels(0, 25, Width, Height - 25, Ink, 0.18f);
         }
 
         private void PaintDispatchCity()
