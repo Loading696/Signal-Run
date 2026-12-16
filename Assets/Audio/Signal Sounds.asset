@@ -12,80 +12,114 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbd9c5cea3c88f8498320d8e2bb4a7d7, type: 3}
   m_Name: Signal Sounds
   m_EditorClassIdentifier: Assembly-CSharp::SignalRun.SignalSoundBank
+  bootA:
+    clip: {fileID: 8300000, guid: 88f0d01611c808b48aa823754f15a7c6, type: 3}
+    volume: 0.17
+  bootB:
+    clip: {fileID: 8300000, guid: 92f2bc1dd5aac4b4dbec017ab73020ae, type: 3}
+    volume: 0.17
+  landing:
+    clip: {fileID: 8300000, guid: d226b33959fba1b438be0e1551c36a11, type: 3}
+    volume: 0.275
   jump:
     clip: {fileID: 8300000, guid: c1b701586b05948448ce36be42e58815, type: 3}
-    volume: 0.42
+    volume: 0.32
   hit:
     clip: {fileID: 8300000, guid: d9da903fd46e46a49a5d8dd4c9a618b9, type: 3}
-    volume: 0.42
+    volume: 0.4
   checkpoint:
     clip: {fileID: 8300000, guid: 9b0dac0f045781c4da2d7705ac097dd1, type: 3}
-    volume: 0.53
+    volume: 0.46
   finish:
     clip: {fileID: 8300000, guid: c64056df2cd8ace4ebd21d3b294bf100, type: 3}
-    volume: 0.56
+    volume: 0.49
   practice:
     clip: {fileID: 8300000, guid: 1bc1f147a7852514788ffd04ade4e6d6, type: 3}
-    volume: 0.58
+    volume: 0.29
   beamLock:
     clip: {fileID: 8300000, guid: eddcf89713f668e468bcce616e2728bb, type: 3}
-    volume: 0.7
+    volume: 0.44
   beamFire:
     clip: {fileID: 8300000, guid: 35b6a81e954ac1f489dac9e42ae5d024, type: 3}
-    volume: 0.58
+    volume: 0.46
   mineWarnings:
   - time: 0.06
     sound:
       clip: {fileID: 8300000, guid: 650d29a133464184a961627ef32e5d01, type: 3}
-      volume: 0.7
+      volume: 0.29
   - time: 0.43
     sound:
       clip: {fileID: 8300000, guid: aec3f9d9c08b2154eb949d54f999491c, type: 3}
-      volume: 0.7
+      volume: 0.317
   - time: 0.7
     sound:
       clip: {fileID: 8300000, guid: a6e17641c033b134595ceff2e8d3f374, type: 3}
-      volume: 0.7
+      volume: 0.34399998
   - time: 0.88
     sound:
       clip: {fileID: 8300000, guid: 8f6f58d22b122314589299f60399443e, type: 3}
-      volume: 0.7
+      volume: 0.371
   mineFire:
     clip: {fileID: 8300000, guid: 6a310435d1ff2ff4184e660900909956, type: 3}
-    volume: 0.58
+    volume: 0.49
   pulseCharge:
     clip: {fileID: 8300000, guid: b1edc9e668a9b824f9baa2a75ab64e75, type: 3}
-    volume: 0.7
+    volume: 0.46
   pulseFire:
     clip: {fileID: 8300000, guid: 5cf7252225bbfb949b74d53c2da5e97e, type: 3}
-    volume: 0.58
+    volume: 0.43
   menuMusic:
     clip: {fileID: 8300000, guid: 702f5811acea076b255597184bd986c7, type: 3}
-    volume: 0.39
+    volume: 0.45
   runMusic:
     clip: {fileID: 8300000, guid: f5b03f28687fb2714bb3d9e821fa90b4, type: 3}
-    volume: 0.35
+    volume: 0.39
   coreMusic:
     clip: {fileID: 8300000, guid: 1cdca90cb93c3ca6a65d99c169592727, type: 3}
     volume: 0.34
   droneDash:
     clip: {fileID: 8300000, guid: 1df0b09592c6a4413012e4d22d5cf00b, type: 3}
-    volume: 0.59
+    volume: 0.53
   relayBreak:
     clip: {fileID: 8300000, guid: 061a549abb5c7a2ac48460cd32e9774d, type: 3}
-    volume: 0.69
+    volume: 0.46
   foundryMusic:
     clip: {fileID: 8300000, guid: 3d1296fbdfcb6d31afdb54c23ed287f1, type: 3}
-    volume: 0.37
+    volume: 0.365
+  ambience:
+  - clip: {fileID: 8300000, guid: 1194168dc863dde46b08acccdd103397, type: 3}
+    volume: 0.073
+  - clip: {fileID: 8300000, guid: 51282a28eb34a1440b46ba35e2151db5, type: 3}
+    volume: 0.076
+  - clip: {fileID: 8300000, guid: 3dfc733f1eb91e7459b736ae95e4a508, type: 3}
+    volume: 0.078
+  - clip: {fileID: 8300000, guid: 47565e58711e82c48817af0c53e60606, type: 3}
+    volume: 0.069
+  - clip: {fileID: 8300000, guid: 65447367207caef49a754277aaddf3eb, type: 3}
+    volume: 0.072
+  - clip: {fileID: 8300000, guid: 13feb67573f1b964884195bb1314d0c7, type: 3}
+    volume: 0.075
+  - clip: {fileID: 8300000, guid: 5aac4c39d2f422343bfcdba7ede28c3c, type: 3}
+    volume: 0.072
+  - clip: {fileID: 8300000, guid: e2ce8ae8cd332614f8e3802d16fda782, type: 3}
+    volume: 0.072
+  - clip: {fileID: 8300000, guid: 9771b3d3b17796f49b679eab0ea9b714, type: 3}
+    volume: 0.08
+  - clip: {fileID: 8300000, guid: 4bbc14dc98fefa84a84a18bc73ae0680, type: 3}
+    volume: 0.072
+  - clip: {fileID: 8300000, guid: 5e6e0c5ab5a87454e979d14e47ed74b3, type: 3}
+    volume: 0.064
+  - clip: {fileID: 8300000, guid: 9d69ce104f74a904480929ccd4690f1a, type: 3}
+    volume: 0.06
   pressWarning:
     clip: {fileID: 8300000, guid: 2d43733a82d379f0956242bdb94ca762, type: 3}
-    volume: 0.42
+    volume: 0.45
   pressStrike:
     clip: {fileID: 8300000, guid: 989df0c5f7dedc73ced1c398ce6f9bfc, type: 3}
-    volume: 0.56
+    volume: 0.58
   fieldWarning:
     clip: {fileID: 8300000, guid: 1197976875dc0dabaf0b65296576abbf, type: 3}
-    volume: 0.39
+    volume: 0.46
   fieldStrike:
     clip: {fileID: 8300000, guid: 28a75f26cf4f91ac5091a110c9ada2aa, type: 3}
-    volume: 0.54
+    volume: 0.47

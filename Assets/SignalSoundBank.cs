@@ -20,6 +20,9 @@ namespace SignalRun
     [CreateAssetMenu(menuName = "Signal Run/Sound Bank")]
     public sealed class SignalSoundBank : ScriptableObject
     {
+        public SoundCue bootA;
+        public SoundCue bootB;
+        public SoundCue landing;
         public SoundCue jump;
         public SoundCue hit;
         public SoundCue checkpoint;
@@ -39,6 +42,8 @@ namespace SignalRun
         public SoundCue relayBreak;
 
         public SoundCue foundryMusic;
+        [Tooltip("One ambient loop per campaign scene, in Course.SceneName order.")]
+        public SoundCue[] ambience = Array.Empty<SoundCue>();
         public SoundCue pressWarning;
         public SoundCue pressStrike;
         public SoundCue fieldWarning;
