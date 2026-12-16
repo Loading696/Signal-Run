@@ -126,7 +126,6 @@ namespace SignalRun
             creditsOpen = false;
             bossIntroStartedAt = bossOutroStartedAt = -1;
             usedDeveloperTools = false;
-            queuedActivate = false;
             introductionStartedAt = Time.unscaledTime;
             if (mode == ScreenMode.Briefing)
                 PrepareMenu();
@@ -135,7 +134,7 @@ namespace SignalRun
             chaseCameraAnchor = 117;
             displayedObjective = null;
             scroll = 0;
-            queuedJump = false;
+            queuedJump = queuedActivate = false;
             newRecord = false;
             respawnMarkerUntil = RespawnMarkerDuration;
             fatalArea = null;
@@ -157,7 +156,7 @@ namespace SignalRun
         {
             mode = paused ? ScreenMode.Paused : ScreenMode.Running;
             accumulator = 0;
-            queuedJump = false;
+            queuedJump = queuedActivate = false;
             audio.DuckMusic(paused);
             if (paused)
             {
@@ -215,7 +214,7 @@ namespace SignalRun
             {
                 showBenchmark = !showBenchmark;
                 accumulator = 0;
-                queuedJump = false;
+                queuedJump = queuedActivate = false;
                 if (showBenchmark)
                     audio.Stop();
                 else
@@ -392,7 +391,7 @@ namespace SignalRun
                 audio.StopWarning();
                 audio.Hit();
             }
-            else if (run.Runner.Velocity.y < previousVerticalSpeed - 100)
+            else if (!respawning && run.Runner.Velocity.y < 0 && run.Runner.Velocity.y < previousVerticalSpeed - 100)
                 audio.Jump();
 
             if (!escaping && run.Survival?.Escaping == true)
@@ -965,7 +964,7 @@ namespace SignalRun
             if (trap.Phase == TrapPhase.Scanning)
                 return "SCANNING";
             if (trap.PracticeShot)
-                return "PRACTICE PULSE";
+                return "PRACTICE BEAM";
 
             bool warning = trap.Phase == TrapPhase.Warning;
             return trap.LockedKind switch

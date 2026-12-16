@@ -52,9 +52,15 @@ namespace SignalRun
             float x = run.Runner.Position.x;
             if (run.Dispatcher is DispatcherChase dispatcher)
             {
+                if (dispatcher.PressArmed)
+                {
+                    bool inside = dispatcher.Press.Overlaps(run.Runner.Bounds);
+                    return new CourseObjective(inside ? DispatcherObjectives[dispatcher.Progress] : "STAY CLEAR", inside ? Pink : Teal,
+                        inside ? 1 : 0, dispatcher.Progress + 1, DispatcherObjectives.Length);
+                }
                 float distance = dispatcher.GoalX - x;
                 int arrow = Mathf.Abs(distance) < 24 ? 0 : distance < 0 ? -1 : 1;
-                return new CourseObjective(DispatcherObjectives[dispatcher.Progress], dispatcher.PressArmed ? Pink : Gold,
+                return new CourseObjective(DispatcherObjectives[dispatcher.Progress], Gold,
                     arrow, dispatcher.Progress + 1, DispatcherObjectives.Length);
             }
 
@@ -67,6 +73,13 @@ namespace SignalRun
             {
                 if (boss.CounterAttack && !boss.Exposed)
                     return new CourseObjective("DODGE THE COUNTERATTACK", Pink);
+                if (!boss.Exposed && boss.RelayPrimed(3 - boss.RemainingRelays))
+                    return new CourseObjective(boss.RemainingRelays switch
+                    {
+                        3 => "ONE MORE BEAM TO RELAY 1",
+                        2 => "ONE MORE MINE TO RELAY 2",
+                        _ => "ONE MORE PULSE TO RELAY 3"
+                    }, Gold, stage: 4 - boss.RemainingRelays, total: 3);
                 if (!boss.Exposed)
                     return new CourseObjective(boss.RemainingRelays switch
                     {
@@ -81,7 +94,7 @@ namespace SignalRun
                 if (boss.PickupReady)
                     return new CourseObjective("PICK UP THE BOOST", Gold, boss.Pickup.center.x < x ? -1 : 1);
             }
-            else if (levelIndex == 0 && run.Level.PracticeEnd > x)
+            else if (levelIndex == 0 && run.Level.PracticeEnd > x && run.Trap.PracticePendingOrLive)
                 return new CourseObjective("FIRST BEAM IS SAFE", Teal);
             return default;
         }

@@ -15,14 +15,14 @@ namespace SignalRun
             new[] { "Mines predict where you'll land.", "They can also appear on your path.", "Land outside the marked area." },
             new[] { "The scanner predicts your height.", "Jump over a low pulse.", "Stay below a high pulse." },
             new[] { "Beams, mines and pulses share this course.", "Read the warning shape before dodging.", "The final section switches between traps." },
-            new[] { "Survive three 20-second waves.", "Dodge traps and drone dashes.", "Thin platforms let you drop to the floor.", "After the last wave, the far gate opens." },
+            new[] { "Survive three 20-second waves.", "Dodge traps and drone dashes.", "Down + Jump drops through thin decks.", "After the last wave, the far gate opens." },
             new[] { "Disable each relay with two boss attacks.", "Then dodge two sweeps to get a boost.", "Double-jump to aim a shot through Core.", "Hit Core with its own beam three times." },
             new[] { "Read the arrows before a belt reverses.", "Cross under a press while it is raised.", "Brake on a catwalk to mislead the beam." },
             new[] { "Ride the cargo decks over the pits.", "Jump across when two decks line up.", "Leave room to dodge the scanner." },
             new[] { "Ride the lifts between landings.", "Step onto the next landing near the top.", "Leave the marked height before a pulse." },
             new[] { "Ride the decks across the gaps.", "Fields charge where they expect you.", "Leave the violet ring before it fires." },
-            new[] { "Survive three 20-second waves.", "The floor changes between shifts.", "Thin decks let you drop to the lower tier.", "The far gate opens after the last shift." },
-            new[] { "Stay ahead of the electric wall.", "Chase the boss and collect its batteries.", "Insert both batteries under the press.", "Get out before it drops." },
+            new[] { "Survive three 20-second waves.", "The floor changes between shifts.", "Down + Jump drops through thin decks.", "The far gate opens after the last shift." },
+            new[] { "Stay ahead of the electric wall.", "Chase the boss and collect its batteries.", "Press E once per battery at the socket.", "Get out before it drops." },
             new[] { "Belts carry you while you stand on them.", "Blinking arrows warn of a reversal.", "Leave the press before it drops.", "The laser accounts for the belt." }
         };
 

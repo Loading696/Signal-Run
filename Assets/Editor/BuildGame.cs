@@ -144,8 +144,18 @@ namespace SignalRun.Editor
                 run.Step(new Control(0, false));
             Require(run.Attempts == 1 && run.Trap.PracticeShot,
                 "The first beam on the practice deck must be harmless.");
+            Require(run.Elapsed == 1.125f, "The timer must count simulation steps without drift.");
+            bool sawLiveBeam = false;
             for (int i = 0; i < 400; i++)
+            {
                 run.Step(new Control(0, false));
+                if (run.Trap.Phase == TrapPhase.Warning && !run.Trap.PracticeShot)
+                {
+                    Require(!run.Trap.PracticePendingOrLive, "A live beam must not display the practice hint.");
+                    sawLiveBeam = true;
+                }
+            }
+            Require(sawLiveBeam, "Expected a live warning after the practice beam.");
             Require(run.Attempts > 1, "A stationary runner must be hit.");
 
             var trap = new TrapController(new SimulationPredictor(), authored[0]);

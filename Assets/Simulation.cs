@@ -40,7 +40,8 @@ namespace SignalRun
 
     public static class RunnerMotor
     {
-        public const float StepTime = 1f / 120f;
+        public const int StepsPerSecond = 120;
+        public const float StepTime = 1f / StepsPerSecond;
         private const float ReleasedJumpSpeed = -112f;
         public static Rect BodyAt(Vector2 p) => new Rect(p.x - 5, p.y - 14, 10, 14);
 
@@ -164,6 +165,7 @@ namespace SignalRun
         public bool GroundMine { get; private set; }
         public TrapKind LockedKind => lockedPattern?.Kind ?? TrapKind.Beam;
         private bool practiceAvailable;
+        public bool PracticePendingOrLive => practiceAvailable || (PracticeShot && Phase != TrapPhase.Scanning);
         public bool PracticeShot { get; private set; }
         private Vector2[] trail = new Vector2[WarningSteps];
         private Vector2[] candidate = new Vector2[WarningSteps];
@@ -312,7 +314,8 @@ namespace SignalRun
         public int Attempts => Deaths + 1;
         public int Deaths { get; private set; }
         public bool Finished { get; private set; }
-        public float Elapsed { get; private set; }
+        private int elapsedSteps;
+        public float Elapsed => elapsedSteps / (float)RunnerMotor.StepsPerSecond;
         public float RespawnDelay => respawnStepsRemaining * RunnerMotor.StepTime;
         public int Facing { get; private set; } = 1;
 
@@ -347,7 +350,7 @@ namespace SignalRun
             if (Finished)
                 return;
 
-            Elapsed += RunnerMotor.StepTime;
+            elapsedSteps++;
             if (respawnStepsRemaining > 0)
             {
                 if (--respawnStepsRemaining == 0)
