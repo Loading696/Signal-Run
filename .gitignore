@@ -1,0 +1,33 @@
+# Unity generates these directories locally
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/[Ee]xportedObj/
+/[Ss]erverData/
+
+# IDE and generated project files
+/.vs/
+/.idea/
+/.vscode/
+/*.csproj
+/*.sln
+/*.slnx
+/*.user
+/*.userprefs
+*.suo
+*.opendb
+*.VC.db
+
+# Local configuration and OS files
+.env
+.env.local
+*.keystore
+*.jks
+Thumbs.db
+.DS_Store

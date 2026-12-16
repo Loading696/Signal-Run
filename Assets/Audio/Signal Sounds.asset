@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbd9c5cea3c88f8498320d8e2bb4a7d7, type: 3}
+  m_Name: Signal Sounds
+  m_EditorClassIdentifier: Assembly-CSharp::SignalRun.SignalSoundBank
+  jump:
+    clip: {fileID: 8300000, guid: c1b701586b05948448ce36be42e58815, type: 3}
+    volume: 0.42
+  hit:
+    clip: {fileID: 8300000, guid: d9da903fd46e46a49a5d8dd4c9a618b9, type: 3}
+    volume: 0.42
+  checkpoint:
+    clip: {fileID: 8300000, guid: 9b0dac0f045781c4da2d7705ac097dd1, type: 3}
+    volume: 0.53
+  finish:
+    clip: {fileID: 8300000, guid: c64056df2cd8ace4ebd21d3b294bf100, type: 3}
+    volume: 0.56
+  practice:
+    clip: {fileID: 8300000, guid: 1bc1f147a7852514788ffd04ade4e6d6, type: 3}
+    volume: 0.58
+  beamLock:
+    clip: {fileID: 8300000, guid: eddcf89713f668e468bcce616e2728bb, type: 3}
+    volume: 0.7
+  beamFire:
+    clip: {fileID: 8300000, guid: 35b6a81e954ac1f489dac9e42ae5d024, type: 3}
+    volume: 0.58
+  mineWarnings:
+  - time: 0.06
+    sound:
+      clip: {fileID: 8300000, guid: 650d29a133464184a961627ef32e5d01, type: 3}
+      volume: 0.7
+  - time: 0.43
+    sound:
+      clip: {fileID: 8300000, guid: aec3f9d9c08b2154eb949d54f999491c, type: 3}
+      volume: 0.7
+  - time: 0.7
+    sound:
+      clip: {fileID: 8300000, guid: a6e17641c033b134595ceff2e8d3f374, type: 3}
+      volume: 0.7
+  - time: 0.88
+    sound:
+      clip: {fileID: 8300000, guid: 8f6f58d22b122314589299f60399443e, type: 3}
+      volume: 0.7
+  mineFire:
+    clip: {fileID: 8300000, guid: 6a310435d1ff2ff4184e660900909956, type: 3}
+    volume: 0.58
+  pulseCharge:
+    clip: {fileID: 8300000, guid: b1edc9e668a9b824f9baa2a75ab64e75, type: 3}
+    volume: 0.7
+  pulseFire:
+    clip: {fileID: 8300000, guid: 5cf7252225bbfb949b74d53c2da5e97e, type: 3}
+    volume: 0.58
+  menuMusic:
+    clip: {fileID: 8300000, guid: 702f5811acea076b255597184bd986c7, type: 3}
+    volume: 0.39
+  runMusic:
+    clip: {fileID: 8300000, guid: f5b03f28687fb2714bb3d9e821fa90b4, type: 3}
+    volume: 0.35
+  coreMusic:
+    clip: {fileID: 8300000, guid: 1cdca90cb93c3ca6a65d99c169592727, type: 3}
+    volume: 0.34
+  droneDash:
+    clip: {fileID: 8300000, guid: 1df0b09592c6a4413012e4d22d5cf00b, type: 3}
+    volume: 0.59
+  relayBreak:
+    clip: {fileID: 8300000, guid: 061a549abb5c7a2ac48460cd32e9774d, type: 3}
+    volume: 0.69
+  foundryMusic:
+    clip: {fileID: 8300000, guid: 3d1296fbdfcb6d31afdb54c23ed287f1, type: 3}
+    volume: 0.37
+  pressWarning:
+    clip: {fileID: 8300000, guid: 2d43733a82d379f0956242bdb94ca762, type: 3}
+    volume: 0.42
+  pressStrike:
+    clip: {fileID: 8300000, guid: 989df0c5f7dedc73ced1c398ce6f9bfc, type: 3}
+    volume: 0.56
+  fieldWarning:
+    clip: {fileID: 8300000, guid: 1197976875dc0dabaf0b65296576abbf, type: 3}
+    volume: 0.39
+  fieldStrike:
+    clip: {fileID: 8300000, guid: 28a75f26cf4f91ac5091a110c9ada2aa, type: 3}
+    volume: 0.54
