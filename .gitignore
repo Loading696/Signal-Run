@@ -31,3 +31,4 @@
 *.jks
 Thumbs.db
 .DS_Store
+/verify.log
