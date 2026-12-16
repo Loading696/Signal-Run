@@ -28,6 +28,9 @@ namespace SignalRun.Editor
                 EncounterChecks.VerifyArena(authored[Course.SurvivalIndex]);
             }
             EditorBuildSettings.scenes = paths.Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/SignalIcon.png");
+            Require(icon != null, "Signal Run needs its application icon.");
+            PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Application);
             PlayerSettings.productName = "Signal Run";
             PlayerSettings.companyName = "Signal Run";
             PlayerSettings.defaultScreenWidth = 960;
