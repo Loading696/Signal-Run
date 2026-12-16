@@ -139,8 +139,7 @@ namespace SignalRun
             respawnMarkerUntil = RespawnMarkerDuration;
             fatalArea = null;
             shieldFlashUntil = 0;
-            landingEffectUntil = 0;
-            strideDistance = 0;
+            ResetRunnerEffects();
             audio.Stop();
             audio.SelectMusic(mode == ScreenMode.Briefing, run.Boss != null || run.Dispatcher != null, Course.IsFoundry(levelIndex));
             audio.DuckMusic(false);
@@ -359,8 +358,8 @@ namespace SignalRun
             int deaths = run.Deaths;
             bool respawning = run.RespawnDelay > 0;
             Checkpoint previousCheckpoint = run.LatestCheckpoint;
-            float previousVerticalSpeed = run.Runner.Velocity.y;
-            bool wasGrounded = run.Runner.Grounded;
+            RunnerState previousRunner = run.Runner;
+            float previousVerticalSpeed = previousRunner.Velocity.y;
             int previousWorldTick = run.WorldTick;
             run.Step(control);
             PlayFactoryCues(previousWorldTick);
@@ -377,12 +376,7 @@ namespace SignalRun
                 audio.DroneDash();
             if (boss != null && boss.RemainingRelays < previousRelays)
                 audio.RelayBreak();
-            if (!wasGrounded && run.Runner.Grounded && run.Deaths == deaths && !respawning)
-                landingEffectUntil = run.Elapsed + 0.18f;
-            if (run.RespawnDelay > 0 || !run.Runner.Grounded || Mathf.Abs(run.Runner.Velocity.x) <= 20)
-                strideDistance = 0;
-            else
-                strideDistance = Mathf.Repeat(strideDistance + Mathf.Abs(run.Runner.Velocity.x) * RunnerMotor.StepTime, 32);
+            UpdateRunnerEffects(previousRunner, respawning, previousCheckpoint);
             ghostRecorder.Step(run);
             if (!wasExposed && boss?.Exposed == true)
                 shieldFlashUntil = run.Elapsed + 0.85f;
@@ -863,19 +857,14 @@ namespace SignalRun
                 return;
             }
 
+            PaintFootprints();
             float materialize = Mathf.Clamp01((respawnMarkerUntil - run.Elapsed) / RespawnMarkerDuration);
             if (materialize > 0)
                 DrawSpawnEffect(x, y, materialize);
 
             int stride = run.Runner.Grounded && Mathf.Abs(run.Runner.Velocity.x) > 20
                 ? 1 + Mathf.FloorToInt(strideDistance / 4) : 0;
-            float landing = Mathf.Clamp01((landingEffectUntil - run.Elapsed) / 0.18f);
-            if (landing > 0 && run.Runner.Grounded)
-            {
-                int spread = Mathf.RoundToInt(Mathf.Lerp(15, 5, landing));
-                Box(x - spread, y - 2, 3, 1, MutedText);
-                Box(x + spread - 2, y - 2, 3, 1, MutedText);
-            }
+            float landing = landingWeight * Mathf.Clamp01((landingEffectUntil - run.Elapsed) / LandingDuration);
             DrawPlayerSprite(x, y, run.Facing, stride, run.Runner.Grounded, run.Runner.Velocity.y, landing, reveal: Mathf.Lerp(1, 0.2f, materialize));
         }
 

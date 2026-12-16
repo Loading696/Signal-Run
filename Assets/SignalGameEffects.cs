@@ -4,7 +4,96 @@ namespace SignalRun
 {
     public sealed partial class SignalGame
     {
-        private float landingEffectUntil;
+        private const float LandingDuration = 0.16f;
+        private float landingEffectUntil, landingWeight, checkpointGlowUntil;
+        private readonly FootBurst[] footBursts = new FootBurst[4];
+        private int nextBurst;
+
+        private struct FootBurst
+        {
+            public Vector2 Position;
+            public float Start, Strength;
+            public int Direction;
+            public bool Boost;
+        }
+
+        private void ResetRunnerEffects()
+        {
+            strideDistance = landingEffectUntil = landingWeight = checkpointGlowUntil = 0;
+            System.Array.Clear(footBursts, 0, footBursts.Length);
+            nextBurst = 0;
+        }
+
+        private void KickDust(Vector2 position, float strength, int direction = 0, bool boost = false)
+        {
+            footBursts[nextBurst] = new FootBurst
+            {
+                Position = position, Start = run.Elapsed, Strength = strength,
+                Direction = direction, Boost = boost
+            };
+            nextBurst = (nextBurst + 1) % footBursts.Length;
+        }
+
+        private void UpdateRunnerEffects(RunnerState previous, bool respawning, Checkpoint lastFlag)
+        {
+            if (respawning || run.RespawnDelay > 0)
+            {
+                if (!respawning) ResetRunnerEffects();
+                return;
+            }
+
+            var runner = run.Runner;
+            if (run.LatestCheckpoint != lastFlag)
+                checkpointGlowUntil = run.Elapsed + 0.5f;
+
+            if (!previous.Grounded && runner.Grounded)
+            {
+                landingWeight = Mathf.Lerp(0.35f, 1, Mathf.InverseLerp(35, 185, previous.Velocity.y));
+                landingEffectUntil = run.Elapsed + LandingDuration;
+                KickDust(runner.Position, landingWeight);
+            }
+            else if (!runner.Grounded && runner.Velocity.y < 0 && runner.Velocity.y < previous.Velocity.y - 100)
+            {
+                bool boost = !previous.Grounded && previous.CoyoteTime <= 0;
+                KickDust(previous.Position, 0.78f, boost ? 0 : -run.Facing, boost);
+            }
+
+            float speed = Mathf.Abs(runner.Velocity.x);
+            if (!runner.Grounded || speed <= 20)
+            {
+                strideDistance = 0;
+                return;
+            }
+            float distance = strideDistance + speed * RunnerMotor.StepTime;
+            if (speed > 65 && (int)(distance / 16) != (int)(strideDistance / 16))
+                KickDust(runner.Position, 0.32f, runner.Velocity.x > 0 ? -1 : 1);
+            strideDistance = Mathf.Repeat(distance, 32);
+        }
+
+        private void PaintFootprints()
+        {
+            foreach (var puff in footBursts)
+            {
+                float t = (run.Elapsed - puff.Start) / (0.12f + puff.Strength * 0.13f);
+                if (puff.Strength <= 0 || t >= 1) continue;
+                int x = Mathf.RoundToInt(puff.Position.x) - scroll;
+                int y = Mathf.RoundToInt(puff.Position.y);
+                int reach = Mathf.RoundToInt((2 * t - t * t) * (4 + 11 * puff.Strength));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    if (puff.Direction != 0 && puff.Direction != side) continue;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int dx = 2 + reach * (i + 2) / 5;
+                        int dy = Mathf.RoundToInt(4 * t * (1 - t) * (2 + (i * 3 % 5)) * puff.Strength);
+                        int py = puff.Boost ? y + dy : y - 2 - dy;
+                        Color32 tint = puff.Boost ? Gold : i == 2 ? Teal : MutedText;
+                        BlendPixels(x + side * dx - 1, py, i == 0 ? 3 : 2, 1, tint, (1 - t) * 0.85f);
+                    }
+                }
+            }
+        }
+
         private float modalOpenedAt;
 
         private Rect? fatalArea;
@@ -114,33 +203,43 @@ namespace SignalRun
 
         private void DrawDeathBurst(int x, int y, float progress)
         {
-            int radius = Mathf.RoundToInt(Mathf.Lerp(3, 21, Mathf.Sqrt(progress)));
-            if (progress < 0.26f)
+            float eased = 1 - (1 - progress) * (1 - progress);
+            float fade = 1 - progress;
+            Halo(x, y, 13, Pink, 0.19f * fade);
+            if (progress < 0.35f)
             {
-                Box(x - 5, y - 1, 11, 3, White);
-                Box(x - 1, y - 6, 3, 12, Pink);
+                int flash = Mathf.RoundToInt(11 * (1 - progress / 0.35f));
+                BlendPixels(x - flash, y, 2 * flash + 1, 1, White, fade);
+                BlendPixels(x - 1, y - flash / 2, 3, flash + 1, White, fade);
             }
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 16; i++)
             {
-                float angle = i * Mathf.PI / 6;
+                float angle = i * Mathf.PI / 8;
+                float radius = 2 + (12 + Detail(i, 13)) * eased;
                 int px = x + Mathf.RoundToInt(Mathf.Cos(angle) * radius);
-                int py = y + Mathf.RoundToInt(Mathf.Sin(angle) * radius * 0.75f + progress * progress * 5);
-                BlendPixels(px, py, i % 3 == 0 ? 3 : 1, i % 2 + 1,
-                    i % 3 == 0 ? White : Pink, 1 - progress * 0.85f);
+                int py = y + Mathf.RoundToInt(Mathf.Sin(angle) * radius * 0.7f - 6 * progress + 12 * progress * progress);
+                Color32 tint = i % 4 == 0 ? White : i % 3 == 0 ? Teal : Pink;
+                BlendPixels(px, py, i % 3 == 0 ? 3 : 1, i % 2 + 1, tint, fade);
+                BlendPixels((3 * px + x) / 4, (3 * py + y) / 4, 1, 1, tint, fade * 0.55f);
             }
         }
 
         private void DrawSpawnEffect(int x, int y, float remaining)
         {
             int scanY = y - Mathf.CeilToInt(19 * Mathf.Lerp(1, 0.2f, remaining));
-            BlendPixels(x - 7, scanY, 15, 1, Teal, remaining);
-            int spread = Mathf.RoundToInt(6 + 8 * (1 - remaining));
-            for (int i = 0; i < 5; i++)
+            Halo(x, scanY, 10, Teal, 0.13f * remaining);
+            int spread = Mathf.RoundToInt(6 + 8 * remaining * remaining);
+            for (int side = -1; side <= 1; side += 2)
             {
-                int py = y - 3 - Wrap(i * 5 + Mathf.FloorToInt(run.Elapsed * 40), 19);
-                BlendPixels(x - spread + (i % 3), py, 1, 2, Teal, remaining);
-                BlendPixels(x + spread - (i % 3), py, 1, 2, Blue, remaining);
+                BlendPixels(x + side * spread, scanY - 2, 1, 5, White, remaining);
+                for (int i = 0; i < 5; i++)
+                {
+                    int py = y - 2 - Wrap(i * 7 + Mathf.FloorToInt((1 - remaining) * 21), 19);
+                    BlendPixels(x + side * (spread + i % 3), py, 1, 2, i % 2 == 0 ? Teal : Blue, remaining);
+                }
             }
+            BlendPixels(x - spread, scanY, 2 * spread + 1, 1, Teal, Mathf.Sqrt(remaining));
+            BlendPixels(x - 4, y - 1, 9, 1, White, remaining);
         }
 
         private Rect VolumeTrack(int index) => settingsPage == SettingsPage.Settings ?
@@ -201,7 +300,19 @@ namespace SignalRun
         private void DrawCheckpointBeacon(int x, int y, bool reached)
         {
             Color32 accent = reached ? Teal : Gold;
-            int frame = Mathf.FloorToInt(run.Elapsed * 12) + x / 16;
+            int frame = Mathf.FloorToInt(run.Elapsed * 12) + (x + scroll) / 16;
+            if (reached && checkpointGlowUntil > run.Elapsed && run.LatestCheckpoint is Checkpoint flag &&
+                Mathf.RoundToInt(flag.Spawn.x) - scroll == x)
+            {
+                float fade = (checkpointGlowUntil - run.Elapsed) * 2;
+                Halo(x, y - 22, 14, Teal, 0.15f * fade);
+                for (int i = 0; i < 9; i++)
+                {
+                    int dx = Mathf.RoundToInt((i - 4) * (4 - 3 * fade));
+                    int dy = Mathf.RoundToInt((1 - fade) * (13 + Detail(i, 17)));
+                    BlendPixels(x + dx, y - 10 - dy, 1, 2, i % 3 == 0 ? White : Teal, fade);
+                }
+            }
             int ripple = Wrap(frame, 4);
             Box(x - 4, y - 2, 9, 2, Steel);
             Box(x - 2, y - 3, 5, 1, MutedText);
@@ -294,6 +405,21 @@ namespace SignalRun
                 return;
             }
 
+            // Light spills outside the impact, but the solid edge stays on the hit area.
+            for (int d = 1; d <= 4; d++)
+            {
+                float alpha = (5 - d) * 0.042f;
+                if (horizontal)
+                {
+                    BlendPixels(x, y - d, width, 1, accent, alpha);
+                    BlendPixels(x, bottom + d - 1, width, 1, accent, alpha);
+                }
+                else
+                {
+                    BlendPixels(x - d, y, 1, height, accent, alpha);
+                    BlendPixels(right + d - 1, y, 1, height, accent, alpha);
+                }
+            }
             Box(x, y, width, height, Color32.Lerp(Ink, accent, 0.63f));
             if (horizontal)
             {
