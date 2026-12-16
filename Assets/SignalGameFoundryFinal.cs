@@ -233,11 +233,11 @@ namespace SignalRun
             GUI.Label(new Rect(197, 108, 71, 13), bestTime > 0 ? $"{bestTime:0.00}s" : "--", center);
             ModalAction hover = ModalHover();
             GUI.contentColor = Ink;
-            GUI.Label(ModalButton(0), research ? "Chapter 2" : "Титры", center);
+            GUI.Label(ModalButton(0), research ? "Chapter 2  [N]" : "Credits  [Enter]", center);
             GUI.contentColor = hover == ModalAction.Retry ? Ink : White;
-            GUI.Label(ModalButton(1), "Replay", center);
+            GUI.Label(ModalButton(1), "Retry  [R]", center);
             GUI.contentColor = hover == ModalAction.Menu ? Ink : White;
-            GUI.Label(ModalButton(2), "Main menu", center);
+            GUI.Label(ModalButton(2), "Menu  [Esc]", center);
             GUI.contentColor = Color.white;
         }
     }

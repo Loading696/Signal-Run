@@ -11,7 +11,7 @@ namespace SignalRun
 
         private bool UpdateDeveloperMenu()
         {
-            if (Input.GetKeyDown(KeyCode.F9))
+            if ((Application.isEditor || Debug.isDebugBuild) && Input.GetKeyDown(KeyCode.F9))
             {
                 developerMenu = !developerMenu;
                 accumulator = 0;

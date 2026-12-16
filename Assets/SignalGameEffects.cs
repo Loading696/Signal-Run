@@ -373,9 +373,7 @@ namespace SignalRun
         {
             int y = ModalY;
             bool finished = run.Finished;
-            Color32 accent = finished ? Teal : Gold;
-            GUI.contentColor = accent;
-            GUI.contentColor = White;
+            GUI.contentColor = finished ? Teal : Gold;
             string title = !finished ? "PAUSED" : run.Dispatcher != null ? "DISPATCHER DOWN" : run.Boss != null ? "CORE DESTROYED" :
                 run.Survival != null ? "ARENA ESCAPED" : "LEVEL COMPLETE";
             GUI.Label(new Rect(54, y + 17, 211, 27), title, menuTitle);
@@ -415,7 +413,7 @@ namespace SignalRun
             for (int i = finished && !HasNextLevel ? 1 : 0; i < 3; i++)
             {
                 GUI.contentColor = (int)hover == i + 1 || i == 0 ? Ink : White;
-                string action = i == 0 ? (finished ? "Next" : "Resume") : i == 1 ? "Retry" : "Main menu";
+                string action = i == 0 ? (finished ? "Next  [N]" : "Resume  [Esc]") : i == 1 ? "Retry  [R]" : finished ? "Menu  [Esc]" : "Menu  [Q]";
                 GUI.Label(ModalButton(i), action, center);
             }
             GUI.contentColor = Color.white;

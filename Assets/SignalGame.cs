@@ -477,6 +477,11 @@ namespace SignalRun
             PaintEnvironment();
 
             PaintLowerScenery();
+            if (levelIndex == 0)
+            {
+                PaintRouteSign(run.Level.UpperSign, 1);
+                PaintRouteSign(run.Level.StairSign, -1);
+            }
 
             if (run.Boss != null)
                 PaintCoreCables(run.Boss);
@@ -697,6 +702,21 @@ namespace SignalRun
             }
         }
 
+        private void PaintRouteSign(Vector2 marker, int direction)
+        {
+            int x = Mathf.RoundToInt(marker.x) - scroll;
+            int y = Mathf.RoundToInt(marker.y);
+            Box(x - 8, y - 6, 17, 13, Steel);
+            Box(x - 7, y - 5, 15, 11, Ink);
+            for (int i = 0; i < 2; i++)
+            {
+                int tip = x + direction * (i * 5);
+                Line(tip - direction * 3, y + 3, tip, y - 3, Teal);
+                Box(tip - (direction > 0 ? 3 : 0), y - 3, 4, 1, Teal);
+                Box(tip, y - 3, 1, 4, Teal);
+            }
+        }
+
         private void PaintCheckpoint(Checkpoint checkpoint)
         {
             int x = Mathf.RoundToInt(checkpoint.Spawn.x) - scroll;
@@ -880,8 +900,7 @@ namespace SignalRun
                 right = new GUIStyle(label) { alignment = TextAnchor.MiddleRight };
                 center = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter };
                 menuTitle = new GUIStyle(heading) { fontSize = 19 };
-                menuWordmark = new GUIStyle(heading) { fontSize = 16, padding = new RectOffset(0, 0, 0, 0) };
-                menuLevelName = new GUIStyle(heading) { fontSize = 7, padding = new RectOffset(0, 0, 0, 0) };
+                menuLevelName = new GUIStyle(heading) { fontSize = 8, padding = new RectOffset(0, 0, 0, 0) };
                 cardTitle = new GUIStyle(heading) { fontSize = 7 };
                 timerStyle = new GUIStyle(center) { fontSize = 16, fontStyle = FontStyle.Bold };
                 smallText = new GUIStyle(label) { fontSize = 7, padding = new RectOffset(0, 0, 0, 0) };

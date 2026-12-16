@@ -19,7 +19,7 @@ namespace SignalRun
         private static Rect ChapterTab(int chapter) => new Rect(10 + chapter * 53, 144, 52, 16);
         private Vector3 previousMouse;
         private GUIStyle menuTitle;
-        private GUIStyle menuWordmark;
+        private Color32 ChapterAccent => menuChapter == 0 ? Teal : Gold;
         private GUIStyle menuLevelName;
         private GUIStyle cardTitle;
         private GUIStyle timerStyle;
@@ -118,6 +118,10 @@ namespace SignalRun
             Box(0, 0, Width, Height, Ink);
             Box(0, 0, Width, 18, Panel);
             Box(9, 17, 302, 1, Steel);
+            Box(10, 5, 3, 8, ChapterAccent);
+            Box(10, 164, 296, 1, Steel);
+            for (int slot = 0; slot < Course.ChapterSize; slot++)
+                Box(164 + slot * 11, 7, 9, 4, menuRecords[ChapterStart + slot] > 0 ? ChapterAccent : Steel);
             Box(10, 23, 106, 136, new Color32(12, 27, 38, 255));
             Box(10, 23, 106, 89, new Color32(18, 40, 51, 255));
             for (int y = 31; y <= 109; y += 6)
@@ -136,10 +140,12 @@ namespace SignalRun
             Box(11, 110, 104, 1, Steel);
             if (menuChapter == 1)
                 PaintFoundryMenuHero();
+            PaintWordmark();
             for (int chapter = 0; chapter < 2; chapter++)
             {
                 Rect tab = ChapterTab(chapter);
-                Box((int)tab.x, (int)tab.y, (int)tab.width, 16, chapter == menuChapter ? LevelColors[menuSelected] : Slate);
+                Color32 fill = chapter == menuChapter ? ChapterAccent : tab.Contains(ModalPointer()) ? Steel : Slate;
+                Box((int)tab.x, (int)tab.y, (int)tab.width, 16, fill);
             }
 
             for (int i = ChapterStart; i < ChapterStart + Course.ChapterSize; i++)
@@ -147,6 +153,31 @@ namespace SignalRun
 
             PaintControlsButton(MainSettings);
 
+        }
+
+        // Seven rows of five pixels per letter, drawn on the same grid as the runner.
+        private static readonly byte[,] Logo = {
+            { 31, 16, 16, 31, 1, 1, 31 }, { 31, 4, 4, 4, 4, 4, 31 },
+            { 31, 16, 16, 23, 17, 17, 31 }, { 17, 25, 25, 21, 19, 19, 17 },
+            { 14, 17, 17, 31, 17, 17, 17 }, { 16, 16, 16, 16, 16, 16, 31 },
+            { 30, 17, 17, 30, 20, 18, 17 }, { 17, 17, 17, 17, 17, 17, 31 },
+            { 17, 25, 25, 21, 19, 19, 17 }
+        };
+
+        private void PaintWordmark()
+        {
+            for (int letter = 0; letter < Logo.GetLength(0); letter++)
+            {
+                bool lower = letter >= 6;
+                int left = lower ? 18 + (letter - 6) * 16 : 17 + letter * 16;
+                for (int row = 0; row < 7; row++)
+                    for (int col = 0; col < 5; col++)
+                        if ((Logo[letter, row] & (16 >> col)) != 0)
+                            Box(left + col * 2 + (lower ? (6 - row) / 3 : 0),
+                                (lower ? 128 : 112) + row * 2, 2, 2, lower ? ChapterAccent : White);
+            }
+            for (int i = 0; i < 3; i++)
+                Box(70 + i * 7, 130 + i * 4, 37 - i * 7, 2, ChapterAccent);
         }
 
         private void PaintCard(int index)
@@ -157,7 +188,14 @@ namespace SignalRun
             Color32 accent = LevelColors[index];
             bool active = index == menuSelected;
             Box(x, y, 88, 42, active ? accent : Steel);
-            Box(x + 1, y + 1, 86, 40, active ? new Color32(24, 43, 53, 255) : Panel);
+            Box(x + 1, y + 1, 86, 40, active ? Color32.Lerp(Panel, accent, 0.14f) : Panel);
+            if (active)
+            {
+                Box(x + 1, y + 22, 2, 19, accent);
+                int tip = x + 80 + Mathf.RoundToInt(Mathf.Sin(Time.unscaledTime * 5));
+                Line(tip - 3, y + 28, tip, y + 31, accent);
+                Line(tip, y + 31, tip - 3, y + 34, accent);
+            }
             Box(x + 2, y + 2, 84, 19, Color32.Lerp(Ink, accent, 0.11f));
             Box(x + 2, y + 21, 84, 1, active ? accent : Steel);
             Box(x + 4, y + 4, 12, 11, Ink);
@@ -167,15 +205,14 @@ namespace SignalRun
 
         private void DrawLevelMenu()
         {
-            GUI.contentColor = MutedText;
-            GUI.Label(new Rect(125, 2, 142, 14), menuChapter == 0 ? "CHAPTER 1 / RESEARCH" : "CHAPTER 2 / FOUNDRY", cardTitle);
             GUI.contentColor = White;
+            GUI.Label(new Rect(16, 2, 114, 14), menuChapter == 0 ? "01  /  RESEARCH" : "02  /  FOUNDRY", heading);
             GUI.Label(MainSettings, "Settings", center);
-            GUI.contentColor = White;
-            GUI.Label(new Rect(15, 110, 98, 18), "SIGNAL", menuWordmark);
-            GUI.contentColor = menuChapter == 0 ? Teal : Gold;
-            GUI.Label(new Rect(15, 126, 98, 17), "RUN", menuWordmark);
             GUI.contentColor = MutedText;
+            GUI.Label(new Rect(119, 2, 42, 14), "CLEARED", right);
+            GUI.Label(new Rect(10, 166, 103, 12), "TAB   Switch chapter", smallText);
+            GUI.Label(new Rect(124, 166, 88, 12), "1-6   Select level", smallText);
+            GUI.Label(new Rect(218, 166, 88, 12), "ENTER   Open", right);
 
             for (int chapter = 0; chapter < 2; chapter++)
             {
@@ -186,15 +223,14 @@ namespace SignalRun
             {
                 Rect frame = Card(i);
                 GUI.contentColor = LevelColors[i];
-                GUI.Label(new Rect(frame.x + 5, frame.y + 3, 11, 12), $"{i + 1:00}", smallText);
+                GUI.Label(new Rect(frame.x + 4, frame.y + 4, 12, 11), $"{i - ChapterStart + 1}", center);
                 GUI.contentColor = White;
                 GUI.Label(new Rect(frame.x + 7, frame.y + 22, 76, 12), Course.DisplayName(i), menuLevelName);
                 GUI.contentColor = i == menuSelected ? LevelColors[i] : MutedText;
-                string record = menuRecords[i] > 0 ? $"BEST  {menuRecords[i]:0.00}s" : "BEST  --";
+                string record = menuRecords[i] > 0 ? $"BEST  {menuRecords[i]:0.00}s" : "NO RECORD";
                 GUI.Label(new Rect(frame.x + 7, frame.y + 33, 76, 8), record, smallText);
             }
 
-            GUI.contentColor = MutedText;
             GUI.contentColor = Color.white;
         }
 

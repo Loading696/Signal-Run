@@ -74,9 +74,9 @@ namespace SignalRun
             GUI.Label(new Rect(33, 33, 244, 24), run.Level.Name, menuTitle);
             for (int i = 0; i < IntroLines[levelIndex].Length; i++)
                 GUI.Label(new Rect(37, 64 + i * 12, 157, 11), IntroLines[levelIndex][i], smallText);
-            GUI.Label(IntroBack, "Back", center);
+            GUI.Label(IntroBack, "Back  [Esc]", center);
             GUI.contentColor = Ink;
-            GUI.Label(IntroStart, "Start", center);
+            GUI.Label(IntroStart, "Start  [Enter]", center);
             GUI.contentColor = Color.white;
         }
 
