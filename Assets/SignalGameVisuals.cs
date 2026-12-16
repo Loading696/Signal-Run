@@ -246,7 +246,22 @@ namespace SignalRun
                 Box(x - 52, 35, 104, 116, new Color32(13, 27, 40, 255));
                 for (int rib = 0; rib < 104; rib += 13)
                     Box(x - 52 + rib, 35, 1, 116, new Color32(23, 42, 55, 255));
-                DrawFan(x, 78, 35, run.Elapsed * (i % 2 == 0 ? 1.1f : -0.75f) + i, false);
+                int bay = i + scroll / 360;
+                DrawFan(x, 78, 35, run.Elapsed * (bay % 2 == 0 ? 1.1f : -0.75f) + bay, false);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    int lamp = x + side * 43;
+                    for (int row = 0; row < 7; row++)
+                    {
+                        int y = 49 + row * 9;
+                        Box(lamp - 2, y, 5, 6, Ink);
+                        Box(lamp - 1, y + 1, 3, 4, row < 2 * run.Survival.Wave + 2
+                            ? Rgb(0x50876f) : Rgb(0x284456));
+                    }
+                }
+                Box(x - 20, 35, 40, 2, Rgb(0x689889));
+                for (int y = 38; y < 102; y += 2)
+                    BlendPixels(x - y / 2, y, y, 2, Rgb(0x7acce1), (102 - y) * 0.002f);
                 Box(x + 51, 31, 9, 125, Slate);
                 Box(x + 52, 31, 2, 125, Steel);
                 Box(x + 52, 43, 6, 2, new Color32(105, 130, 117, 255));
@@ -263,6 +278,7 @@ namespace SignalRun
             }
             Box(0, 153, Width, 7, new Color32(13, 23, 34, 255));
             Box(0, 153, Width, 1, Steel);
+            Motes(Rgb(0x91cebc), 1, 12);
         }
 
         private void DrawFan(int x, int y, int radius, float angle, bool showcase)

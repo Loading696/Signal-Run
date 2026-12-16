@@ -37,143 +37,176 @@ namespace SignalRun
                 PaintFoundryLevel();
                 return;
             }
-            Color32 top = BackTop[ThemeIndex];
-            Color32 floor = BackFloor[ThemeIndex];
-            Color32 structural = Structural[ThemeIndex];
-            for (int y = 0; y < Height; y += 3)
-                Box(0, y, Width, 3, Color32.Lerp(top, floor, y / (float)Height));
-
             switch (levelIndex)
             {
-                case 0:
-                    PaintScannerGallery(top, structural);
-                    break;
-                case 1:
-                    PaintMineShaft(top, structural);
-                    break;
-                case 2:
-                    PaintPulseLaboratory(top, structural);
-                    break;
-                case 3:
-                    PaintRelayWorks(top, structural);
+                case 0: PaintScannerGallery(); break;
+                case 1: PaintMineShaft(); break;
+                case 2: PaintPulseLaboratory(); break;
+                case 3: PaintRelayWorks(); break;
+                case 5:
+                    Horizon(0x220f24, 0x4c203c, 0x190f21, 86);
+                    PaintReactorVault(BackTop[5], Structural[5]);
                     break;
                 case Course.ConveyorIndex:
+                    Horizon(0x201718, 0x41261b, 0x41261b, Height);
                     PaintFoundryBackdrop();
                     break;
-                case 5:
-                    PaintReactorVault(top, structural);
-                    break;
             }
         }
 
-        private void PaintScannerGallery(Color32 dark, Color32 metal)
+        private void PaintScannerGallery()
         {
-            int offset = Wrap(scroll / 3, 104);
-            for (int i = -1; i < 4; i++)
+            Horizon(0x0b2539, 0x50898a, 0x102536, 93);
+            int sun = 197 - scroll / 9;
+            Halo(sun, 73, 32, Rgb(0xb9c9ae), 0.09f);
+            Disc(sun, 73, 16, Rgb(0x9eb7a2));
+            for (int i = 0; i < 13; i++)
+                Box(Wrap(i * 83 - scroll / 7 + (int)(run.Elapsed * 2), 396) - 74,
+                    45 + i * 4, Detail(i, 55) + 22, 1 + i % 2, Rgb(0x49787e));
+            Ridge(7, 110, 30, 0x345f6a);
+            Skyline(5, 107, 21, 0x254655, 0x548484);
+            Box(0, 108, Width, 60, Rgb(0x1d414e));
+            for (int i = 0; i < 74; i++)
             {
-                int x = 56 + i * 104 - offset;
-                Box(x - 48, 39, 96, 123, dark);
-                Box(x - 47, 40, 94, 1, metal);
-                Box(x - 44, 48, 3, 112, metal);
-                Box(x + 41, 48, 3, 112, metal);
-                Disc(x, 81, 31, metal);
-                Disc(x, 81, 29, new Color32(16, 38, 45, 255));
-                Disc(x, 81, 23, dark);
-                for (int arm = 0; arm < 8; arm++)
+                int x = Wrap(i * 59 + (int)(run.Elapsed * (i % 3 + 1)) - scroll / 4, 346) - 26;
+                Box(x, 109 + Detail(i, 39), 3 + i % 15, 1,
+                    Mathf.Abs(x - sun) < 20 ? Rgb(0x56797a) : Rgb(0x2a515d));
+            }
+            // Coastal tracking dishes on separate piers.
+            for (int x = 70 - Wrap(scroll / 3, 184); x < Width + 45; x += 184)
+            {
+                Color32 shell = Rgb(0x112f40);
+                Box(x - 7, 91, 14, 53, shell);
+                for (int i = 0; i < 3; i++)
                 {
-                    float angle = arm * Mathf.PI / 4;
-                    int dx = Mathf.RoundToInt(Mathf.Cos(angle) * 28);
-                    int dy = Mathf.RoundToInt(Mathf.Sin(angle) * 28);
-                    Line(x + dx, 81 + dy, x + dx / 3, 81 + dy / 3, metal);
+                    Box(x - 13, 95 + i * 9, 26, 3, shell);
+                    Box(x - 5, 99 + i * 9, 4, 1, Rgb(0x557c7e));
                 }
-                Disc(x, 81, 8, metal);
-                Disc(x, 81, 6, new Color32(35, 101, 105, 255));
-                int scan = x - 21 + Mathf.RoundToInt(Mathf.PingPong(run.Elapsed * 14 + i * 11, 42));
-                Box(scan, 57, 1, 49, new Color32(49, 112, 111, 255));
-                Box(x - 35, 124, 70, 2, metal);
-                Box(x - 20, 135, 40, 3, metal);
-            }
-            Box(0, 40, Width, 2, metal);
-        }
-
-        private void PaintMineShaft(Color32 dark, Color32 rock)
-        {
-            int offset = Wrap(scroll / 4, 36);
-            for (int i = -1; i < 11; i++)
-            {
-                int x = i * 36 - offset;
-                int notch = 47 + Wrap((i + scroll / 144) * 11, 32);
-                Box(x, 29, 34, notch - 29, rock);
-                Line(x, notch, x + 24, notch + 6, rock);
-                Line(x + 24, notch + 6, x + 35, notch - 4, rock);
-                int ridge = 132 - Wrap((i + scroll / 144) * 23, 26);
-                Box(x, ridge, 36, 34, Color32.Lerp(dark, rock, 0.53f));
-                Line(x + 3, ridge + 5, x + 28, ridge + 12, rock);
-                Box(x + 16, ridge + 9, 3, 4, new Color32(120, 81, 140, 255));
-                Box(x + 19, ridge + 13, 2, 1, new Color32(146, 111, 157, 255));
-            }
-
-            for (int x = 32 - Wrap(scroll / 2, 105); x < Width + 35; x += 105)
-            {
-                Line(x - 23, 28, x, 101, Steel);
-                Line(x + 23, 28, x, 101, Steel);
-                Box(x - 3, 55, 6, 112, Slate);
-                Box(x - 2, 55, 1, 112, rock);
-                Box(x - 10, 54, 20, 4, Ink);
-                Box(x - 6, 55, 12, 1, new Color32(138, 108, 91, 255));
-            }
-        }
-
-        private void PaintPulseLaboratory(Color32 dark, Color32 steel)
-        {
-            for (int y = 47; y <= 144; y += 23)
-            {
-                Box(0, y, Width, 3, steel);
-                Box(0, y + 1, Width, 1, new Color32(50, 84, 125, 255));
-                int offset = Wrap(Mathf.RoundToInt(run.Elapsed * 28) + scroll / 3 + y, 52);
-                for (int x = -offset; x < Width; x += 52)
-                    Box(x, y + 1, 9, 1, new Color32(101, 132, 182, 255));
-            }
-            for (int x = 32 - Wrap(scroll / 3, 81); x < Width + 38; x += 81)
-            {
-                Box(x - 13, 46, 26, 107, steel);
-                Box(x - 10, 53, 20, 92, dark);
-                Box(x - 2, 52, 4, 89, new Color32(58, 97, 150, 255));
-                Box(x - 1, 62, 1, 63, new Color32(92, 130, 179, 255));
-                for (int y = 61; y <= 137; y += 13)
+                Line(x - 32, 63, x + 17, 51, shell);
+                Line(x + 24, 87, x + 17, 51, shell);
+                Line(x - 3, 85, x + 17, 51, shell);
+                for (int j = 0; j < 56; j++)
                 {
-                    Box(x - 9, y, 18, 3, steel);
-                    Box(x - 8, y, 16, 1, new Color32(66, 103, 148, 255));
+                    int y = 63 + j * 24 / 56;
+                    int h = 1 + j * (56 - j) / 42;
+                    Box(x - 32 + j, y, 1, h, shell);
+                    Box(x - 32 + j, y, 1, 2, Rgb(0x528586));
+                }
+                Box(x + 15, 49, 5, 5, shell);
+                Box(x + 16, 49, 2, 1, Rgb(0x95b6a7));
+                Box(x - 26, 119, 52, 26, shell);
+            }
+            for (int x = -Wrap(scroll / 2, 138); x < Width; x += 138)
+            {
+                Box(x, 24, 6, 135, Rgb(0x0e2432));
+                Box(x + 5, 28, 1, 120, Rgb(0x315263));
+                Line(x + 5, 55, x + 32, 28, Rgb(0x0e2432));
+                HangingCable(x, 26, 138, 12, Rgb(0x163542));
+            }
+        }
+
+        private void PaintMineShaft()
+        {
+            Horizon(0x160f27, 0x533861, 0x1b152c, 89);
+            Ridge(6, 122, 49, 0x352641);
+            Ridge(4, 151, 51, 0x231d35);
+            int shift = scroll / 3;
+            for (int i = shift / 27 - 1; i * 27 - shift < Width; i++)
+            {
+                int x = i * 27 - shift, tip = 46 + Detail(i + 11, 40);
+                for (int j = 0; j < 27; j++)
+                {
+                    int end = tip - Mathf.Abs(13 - j) * 2;
+                    Box(x + j, 20, 1, Mathf.Max(0, end - 20), Rgb(j < 13 ? 0x251936 : 0x30213f));
+                }
+                if (i % 3 != 0) continue;
+                Halo(x + 12, 109, 21, Violet, 0.08f);
+                for (int k = -1; k <= 1; k++)
+                {
+                    int height = 24 + Detail(i + k + 5, 29);
+                    for (int row = 0; row < height; row++)
+                    {
+                        int w = Mathf.Min(6, (height - row) / 2);
+                        int cx = x + 12 + k * (6 + row / 4);
+                        Box(cx - w, 136 - row, w, 1, Rgb(0x745494));
+                        Box(cx, 136 - row, w, 1, Rgb(0x493769));
+                        Box(cx - w, 136 - row, 1, 1, Rgb(0x997bb2));
+                    }
                 }
             }
+            for (int x = 30 - Wrap(scroll / 2, 143); x < Width + 10; x += 143)
+            {
+                HangingCable(x, 31, 143, 28, Ink);
+                Box(x, 28, 6, 132, Rgb(0x18152b));
+                Box(x - 6, 50, 18, 5, Ink);
+                Box(x - 3, 53, 12, 2, Rgb(0xb68164));
+                Halo(x + 3, 56, 12, Gold, 0.08f);
+            }
+            Motes(Violet, 3, 1);
         }
 
-        private void PaintRelayWorks(Color32 dark, Color32 steel)
+        private void PaintPulseLaboratory()
         {
-            int offset = Wrap(scroll / 3, 76);
-            for (int i = -1; i < 6; i++)
+            Horizon(0x154167, 0x276083, 0x08172e, 45);
+            for (int x = 10 - Wrap(scroll / 6, 79); x < Width + 40; x += 79)
+                for (int y = 26; y < 112; y += 2)
+                    BlendPixels(x - y / 3, y, 12 + y / 6, 2, Rgb(0x74c9db), (112 - y) * 0.0014f);
+            Ridge(5, 158, 44, 0x102d4c);
+            for (int i = 0; i < 19; i++)
             {
-                int x = 11 + i * 76 - offset;
-                int sourceX = scroll + x;
-                Color32 zone = EnvironmentAccent(sourceX);
-                Color32 trim = Color32.Lerp(steel, zone, 0.23f);
-                Box(x, 35, 66, 115, steel);
-                Box(x + 2, 38, 62, 109, dark);
-                Box(x + 5, 47, 54, 82, Slate);
-                for (int port = 0; port < 3; port++)
-                {
-                    int px = x + 12 + port * 14;
-                    Box(px, 55, 8, 41, steel);
-                    Box(px + 2, 58, 4, 32, Ink);
-                    Box(px + 3, 63 + port * 5, 2, 12, trim);
-                }
-                Line(x + 7, 126, x + 57, 78, trim);
-                Box(x + 5, 134, 54, 2, trim);
-                Box(x + 8, 139, 5, 2, trim);
-                Box(x + 17, 139, 5, 2, trim);
+                int x = Wrap(Detail(i, 80) + 146 * (i % 3) - scroll / 4 + (int)(run.Elapsed * 8), 434) - 18;
+                int y = 56 + Detail(i + 4, 29) + i % 3 * 12;
+                Box(x, y, 6, 2, Rgb(0x12304e));
+                Line(x - 2, y - 1, x, y + 1, Rgb(0x12304e));
+                Line(x - 2, y + 2, x, y, Rgb(0x12304e));
             }
-            for (int x = -Wrap(scroll / 2, 24); x < Width; x += 24)
-                Line(x, 154, x + 7, 146, steel);
+            for (int x = 40 - Wrap(scroll / 2, 124); x < Width + 20; x += 124)
+            {
+                Box(x - 11, 24, 23, 137, Rgb(0x0c1a31));
+                Box(x - 7, 31, 15, 118, Rgb(0x223e60));
+                Box(x - 4, 35, 9, 109, Rgb(0x122542));
+                for (int j = 0; j < 13; j++)
+                {
+                    int y = 41 + j * 8;
+                    Box(x - 2, y, 5, 5, Color32.Lerp(Rgb(0x294975), Rgb(0x5796b6),
+                        0.5f + 0.5f * Mathf.Cos(j * 0.55f + run.Elapsed * 2)));
+                }
+                for (int y = 39; y < 145; y += 46)
+                    Box(x - 14, y, 29, 4, Rgb(0x142542));
+            }
+            Motes(Rgb(0x95dae7), 7, 1);
+        }
+
+        private void PaintRelayWorks()
+        {
+            Horizon(0x251e43, 0x995a55, 0x2c203a, 93);
+            Ridge(8, 115, 44, 0x613a50);
+            Ridge(5, 132, 47, 0x402e48);
+            Skyline(4, 146, 34, 0x241e35, 0x77515c);
+            for (int x = 51 - Wrap(scroll / 2, 118); x < Width + 32; x += 118)
+            {
+                Color32 mast = Rgb(0x1d182d);
+                Color32 lamp = Color32.Lerp(mast, EnvironmentAccent(scroll + x), 0.5f);
+                Box(x, 36, 2, 96, mast);
+                for (int j = 1; j <= 7; j++)
+                {
+                    int y = 37 + j * 13, w = j * 3;
+                    Line(x - w, y, x + w - 3, y - 13, mast);
+                    Line(x + w, y, x - w + 3, y - 13, mast);
+                    Box(x - w, y, 2 * w, 2, mast);
+                }
+                Line(x, 37, x - 24, 141, mast);
+                Line(x, 37, x + 24, 141, mast);
+                for (int j = 0; j < 2; j++)
+                {
+                    int y = 52 + j * 16;
+                    Box(x - 16, y, 33, 3, mast);
+                    HangingCable(x + 14, y, 90, 17 + j * 6, mast);
+                    Box(x - 12, y - 3, 4, 3, lamp);
+                }
+                Halo(x, 36, 8, lamp, 0.15f);
+                Box(x - 1, 35, 4, 2, lamp);
+            }
         }
 
         private void PaintReactorVault(Color32 dark, Color32 steel)
@@ -187,6 +220,17 @@ namespace SignalRun
                 Disc(center, 85, radius, ring == 0 ? steel : circuit);
                 Disc(center, 85, radius - 2, dark);
             }
+            // The vault's segmented induction ring warms up when the core is exposed.
+            for (int i = 0; i < 32; i++)
+            {
+                float angle = i * Mathf.PI / 16 + run.Elapsed * 0.075f;
+                int dx = Mathf.RoundToInt(Mathf.Cos(angle) * 54);
+                int dy = Mathf.RoundToInt(Mathf.Sin(angle) * 54);
+                Line(center + dx, 85 + dy, center + dx * 9 / 10, 85 + dy * 9 / 10, circuit);
+                if (i % 4 == 0)
+                    Box(center + dx - 2, 83 + dy, 5, 5, boss.Exposed ? Rgb(0xa8465f) : Rgb(0x507987));
+            }
+            Halo(center, 85, 39, boss.Exposed ? Pink : Violet, 0.06f);
             Disc(center, 85, 23, steel);
             Disc(center, 85, 19, dark);
             int glow = 7 + Mathf.RoundToInt(Mathf.PingPong(run.Elapsed * 11, 4));
