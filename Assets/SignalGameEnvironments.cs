@@ -134,7 +134,7 @@ namespace SignalRun
                     }
                 }
             }
-            for (int x = 30 - Wrap(scroll / 2, 143); x < Width + 10; x += 143)
+            for (int x = -113 - Wrap(scroll / 2, 143); x < Width + 10; x += 143)
             {
                 HangingCable(x, 31, 143, 28, Ink);
                 Box(x, 28, 6, 132, Rgb(0x18152b));
@@ -160,6 +160,21 @@ namespace SignalRun
                 Line(x - 2, y - 1, x, y + 1, Rgb(0x12304e));
                 Line(x - 2, y + 2, x, y, Rgb(0x12304e));
             }
+            for (int x = 103 - Wrap(scroll / 3, 196); x < Width + 15; x += 196)
+            {
+                float phase = run.Elapsed * 1.4f + (x + scroll / 3) * 0.02f;
+                int y = 85 + (int)(Mathf.Sin(phase) * 6);
+                Halo(x, y, 15, Rgb(0x59bfcd), 0.06f);
+                for (int j = -8; j <= 8; j++)
+                {
+                    int h = 2 + (64 - j * j) / 10;
+                    Box(x + j, y - h, 1, h, Rgb(0x377c96));
+                    Box(x + j, y - h, 1, 1, Rgb(0x65a0af));
+                }
+                for (int j = -6; j <= 6; j += 3)
+                    for (int k = 0; k < 15 - Mathf.Abs(j); k++)
+                        Box(x + j + Mathf.RoundToInt(1.5f * Mathf.Sin(phase + k * 0.45f)), y + k, 1, 1, Rgb(0x407993));
+            }
             for (int x = 40 - Wrap(scroll / 2, 124); x < Width + 20; x += 124)
             {
                 Box(x - 11, 24, 23, 137, Rgb(0x0c1a31));
@@ -183,7 +198,7 @@ namespace SignalRun
             Ridge(8, 115, 44, 0x613a50);
             Ridge(5, 132, 47, 0x402e48);
             Skyline(4, 146, 34, 0x241e35, 0x77515c);
-            for (int x = 51 - Wrap(scroll / 2, 118); x < Width + 32; x += 118)
+            for (int x = -67 - Wrap(scroll / 2, 118); x < Width + 32; x += 118)
             {
                 Color32 mast = Rgb(0x1d182d);
                 Color32 lamp = Color32.Lerp(mast, EnvironmentAccent(scroll + x), 0.5f);
@@ -214,6 +229,18 @@ namespace SignalRun
             var boss = run.Boss;
             Color32 circuit = boss.Exposed ? new Color32(103, 53, 80, 255) : new Color32(73, 95, 106, 255);
             int center = 237 - scroll / 4;
+            for (int x = -Wrap(scroll / 4, 49); x < Width; x += 49)
+            {
+                Box(x + 8, 39, 36, 100, Rgb(0x28142a));
+                Box(x + 10, 41, 32, 96, Rgb(0x391b32));
+                for (int j = 0; j < 5; j++)
+                    Box(x + 14 + j * 5, 48, 3, 84, Rgb(0x241527));
+                for (int j = 0; j < 4; j++)
+                {
+                    Box(x + 9, 53 + j * 22, 34, 3, steel);
+                    Box(x + 15, 54 + j * 22, 9, 1, circuit);
+                }
+            }
             for (int ring = 0; ring < 3; ring++)
             {
                 int radius = 72 - ring * 12;
