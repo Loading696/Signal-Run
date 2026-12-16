@@ -60,8 +60,15 @@ namespace SignalRun.Editor
             {
                 var roots = scene.GetRootGameObjects();
                 var player = roots.Select(item => item.GetComponent<SignalGame>()).Single(item => item != null);
-                Require(new SerializedObject(player).FindProperty("soundBank").objectReferenceValue != null,
-                    $"{path} needs a Sound Bank assigned on Signal Run.");
+                var bank = new SerializedObject(player).FindProperty("soundBank").objectReferenceValue as SignalSoundBank;
+                Require(bank != null, $"{path} needs a Sound Bank assigned on Signal Run.");
+                if (verifyEdit && index < Course.Count)
+                {
+                    Require(bank.ambience.Length > index && bank.ambience[index].clip != null,
+                        $"{path} is missing its ambient loop.");
+                    Require(bank.bootA.clip && bank.bootB.clip && bank.landing.clip,
+                        $"{path} is missing a movement sound.");
+                }
                 CourseDefinition level;
                 if (index == Course.SurvivalIndex)
                 {

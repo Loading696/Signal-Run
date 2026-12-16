@@ -51,6 +51,7 @@ namespace SignalRun
                 landingWeight = Mathf.Lerp(0.35f, 1, Mathf.InverseLerp(35, 185, previous.Velocity.y));
                 landingEffectUntil = run.Elapsed + LandingDuration;
                 KickDust(runner.Position, landingWeight);
+                if (previous.Velocity.y > 45) audio.Land(landingWeight);
             }
             else if (!runner.Grounded && runner.Velocity.y < 0 && runner.Velocity.y < previous.Velocity.y - 100)
             {
@@ -66,7 +67,10 @@ namespace SignalRun
             }
             float distance = strideDistance + speed * RunnerMotor.StepTime;
             if (speed > 65 && (int)(distance / 16) != (int)(strideDistance / 16))
+            {
                 KickDust(runner.Position, 0.32f, runner.Velocity.x > 0 ? -1 : 1);
+                audio.Footstep(distance < 32);
+            }
             strideDistance = Mathf.Repeat(distance, 32);
         }
 

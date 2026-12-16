@@ -7,13 +7,19 @@ namespace SignalRun
     {
         private readonly AudioSource effects;
         private readonly AudioSource warning;
-        private readonly AudioSource music;
+        private AudioSource music;
+        private AudioSource outgoing;
+        private readonly AudioSource ambience;
         private readonly SignalSoundBank sounds;
         private float musicGain = 1;
-        private float trackVolume;
-        private bool duckMusic;
         private float effectsGain = 1;
+        private float warningGain = 1;
+        private float trackVolume, outgoingVolume, ambientVolume;
+        private float transition, ambientFade, mixLevel = 1;
+        private float alertTime;
+        private bool duckMusic, inMenu;
         private int nextMineCue;
+        private float mineWarningDuration;
 
         public float MusicGain
         {
@@ -21,7 +27,7 @@ namespace SignalRun
             set
             {
                 musicGain = Mathf.Clamp01(value);
-                ApplyMusicVolume();
+                ApplyMix();
             }
         }
 
@@ -32,20 +38,26 @@ namespace SignalRun
             {
                 effectsGain = Mathf.Clamp01(value);
                 effects.volume = effectsGain;
+                warning.volume = effectsGain * warningGain;
+                ApplyMix();
             }
         }
-        private float mineWarningDuration;
 
         public SignalAudio(GameObject owner, SignalSoundBank sounds)
         {
             this.sounds = sounds ? sounds : throw new ArgumentNullException(nameof(sounds));
-            effects = owner.AddComponent<AudioSource>();
-            effects.playOnAwake = false;
-            warning = owner.AddComponent<AudioSource>();
-            warning.playOnAwake = false;
-            music = owner.AddComponent<AudioSource>();
-            music.playOnAwake = false;
-            music.loop = true;
+            AudioSource Source(bool loop)
+            {
+                var source = owner.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.loop = loop;
+                return source;
+            }
+            effects = Source(false);
+            warning = Source(false);
+            music = Source(true);
+            outgoing = Source(true);
+            ambience = Source(true);
         }
 
         public bool Muted
@@ -53,36 +65,85 @@ namespace SignalRun
             get => effects.mute;
             set
             {
-                effects.mute = value;
-                warning.mute = value;
-                music.mute = value;
+                effects.mute = warning.mute = music.mute = outgoing.mute = ambience.mute = value;
             }
         }
 
-        public void SelectMusic(bool menu, bool core, bool foundry)
+        public void SelectMusic(bool menu, bool core, bool foundry, int level = -1)
         {
+            inMenu = menu;
+            if (!menu && level >= 0 && level < sounds.ambience.Length)
+            {
+                SoundCue bed = sounds.ambience[level];
+                ambientVolume = bed.volume;
+                if (ambience.clip != bed.clip)
+                {
+                    ambience.clip = bed.clip;
+                    ambientFade = 0;
+                    ambience.volume = 0;
+                    if (bed.clip) ambience.Play();
+                }
+            }
+
             SoundCue track = menu ? sounds.menuMusic : core ? sounds.coreMusic : foundry ? sounds.foundryMusic : sounds.runMusic;
-            if (music.clip == track.clip)
-                return;
+            if (music.clip == track.clip) return;
+
+            outgoing.Stop();
+            (music, outgoing) = (outgoing, music);
+            outgoingVolume = trackVolume * Mathf.Sqrt(transition);
+            transition = 0;
             music.clip = track.clip;
             trackVolume = track.volume;
-            ApplyMusicVolume();
-            if (track.clip)
-                music.Play();
+            ApplyMix();
+            if (track.clip) music.Play();
         }
 
-        public void DuckMusic(bool ducked)
+        public void DuckMusic(bool ducked) => duckMusic = ducked;
+
+        // Advance on presentation time, including menus, pause and the results screen.
+        public void UpdateMix(float dt)
         {
-            duckMusic = ducked;
-            ApplyMusicVolume();
+            alertTime = Mathf.Max(0, alertTime - dt);
+            float target = duckMusic ? 0.32f : alertTime > 0 && effectsGain > 0 ? 0.74f : 1f;
+            mixLevel = Mathf.MoveTowards(mixLevel, target, dt * (target < mixLevel ? 4f : 1.65f));
+            transition = Mathf.MoveTowards(transition, 1, dt / 0.55f);
+            ambientFade = Mathf.MoveTowards(ambientFade, inMenu ? 0 : 1, dt / 0.7f);
+            ApplyMix();
+            if (transition >= 1 && outgoing.clip)
+            {
+                outgoing.Stop();
+                outgoing.clip = null;
+            }
+            if (inMenu && ambientFade <= 0 && ambience.clip)
+            {
+                ambience.Stop();
+                ambience.clip = null;
+            }
         }
 
-        private void ApplyMusicVolume() => music.volume = musicGain * trackVolume * (duckMusic ? 0.32f : 1f);
+        private void ApplyMix()
+        {
+            music.volume = musicGain * trackVolume * mixLevel * Mathf.Sqrt(transition);
+            outgoing.volume = musicGain * outgoingVolume * mixLevel * Mathf.Sqrt(1 - transition);
+            ambience.volume = effectsGain * ambientVolume * ambientFade * mixLevel;
+        }
+
+        public void Footstep(bool left)
+        {
+            Play(effects, left ? sounds.bootA : sounds.bootB);
+        }
+
+        public void Land(float weight)
+        {
+            if (sounds.landing.clip)
+                effects.PlayOneShot(sounds.landing.clip, sounds.landing.volume * weight);
+        }
 
         public void MachineCue(MachineKind kind, TrapPhase phase)
         {
             if (phase == TrapPhase.Scanning)
                 return;
+            if (phase == TrapPhase.Warning) alertTime = Mathf.Max(alertTime, 0.3f);
             SoundCue cue = kind == MachineKind.Press ?
                 (phase == TrapPhase.Warning ? sounds.pressWarning : sounds.pressStrike) :
                 (phase == TrapPhase.Warning ? sounds.fieldWarning : sounds.fieldStrike);
@@ -95,6 +156,7 @@ namespace SignalRun
         public void Stop()
         {
             effects.Stop();
+            alertTime = 0;
             StopWarning();
         }
 
@@ -125,11 +187,13 @@ namespace SignalRun
         public void Warn(TrapKind kind, float total, float remaining)
         {
             StopWarning();
+            alertTime = Mathf.Max(alertTime, remaining);
             float elapsed = Mathf.Clamp(total - remaining, 0, total);
             if (kind == TrapKind.Mine)
             {
                 mineWarningDuration = total;
                 warning.pitch = 1;
+                warningGain = 1;
                 warning.volume = effectsGain;
                 while (nextMineCue < sounds.mineWarnings.Length &&
                     sounds.mineWarnings[nextMineCue].time * total < elapsed)
@@ -147,7 +211,8 @@ namespace SignalRun
 
             warning.clip = cue.clip;
             warning.pitch = speed;
-            warning.volume = effectsGain * cue.volume;
+            warningGain = cue.volume;
+            warning.volume = effectsGain * warningGain;
             warning.timeSamples = Mathf.Clamp(Mathf.RoundToInt(offset * cue.clip.frequency), 0, cue.clip.samples - 1);
             warning.Play();
         }
@@ -166,8 +231,9 @@ namespace SignalRun
         {
             if (effects && warning)
                 Stop();
-            if (music)
-                music.Stop();
+            if (music) music.Stop();
+            if (outgoing) outgoing.Stop();
+            if (ambience) ambience.Stop();
         }
 
         private static void Play(AudioSource source, SoundCue cue)

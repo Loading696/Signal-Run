@@ -141,7 +141,8 @@ namespace SignalRun
             shieldFlashUntil = 0;
             ResetRunnerEffects();
             audio.Stop();
-            audio.SelectMusic(mode == ScreenMode.Briefing, run.Boss != null || run.Dispatcher != null, Course.IsFoundry(levelIndex));
+            audio.SelectMusic(mode == ScreenMode.Briefing, run.Boss != null || run.Dispatcher != null,
+                Course.IsFoundry(levelIndex), levelIndex);
             audio.DuckMusic(false);
             Paint();
         }
@@ -170,6 +171,7 @@ namespace SignalRun
 
         private void Update()
         {
+            audio.UpdateMix(Time.unscaledDeltaTime);
             bool isEscape = Input.GetKeyDown(KeyCode.Escape);
             bool isEnter = Input.GetKeyDown(KeyCode.Return);
             if (UpdateCredits(isEscape || isEnter) || UpdateBossShot(isEscape || isEnter))
