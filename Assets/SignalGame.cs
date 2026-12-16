@@ -140,6 +140,7 @@ namespace SignalRun
             fatalArea = null;
             shieldFlashUntil = 0;
             landingEffectUntil = 0;
+            strideDistance = 0;
             audio.Stop();
             audio.SelectMusic(mode == ScreenMode.Briefing, run.Boss != null || run.Dispatcher != null, Course.IsFoundry(levelIndex));
             audio.DuckMusic(false);
@@ -378,6 +379,10 @@ namespace SignalRun
                 audio.RelayBreak();
             if (!wasGrounded && run.Runner.Grounded && run.Deaths == deaths && !respawning)
                 landingEffectUntil = run.Elapsed + 0.18f;
+            if (run.RespawnDelay > 0 || !run.Runner.Grounded || Mathf.Abs(run.Runner.Velocity.x) <= 20)
+                strideDistance = 0;
+            else
+                strideDistance = Mathf.Repeat(strideDistance + Mathf.Abs(run.Runner.Velocity.x) * RunnerMotor.StepTime, 32);
             ghostRecorder.Step(run);
             if (!wasExposed && boss?.Exposed == true)
                 shieldFlashUntil = run.Elapsed + 0.85f;
@@ -838,7 +843,7 @@ namespace SignalRun
                 {
                     verticalSpeed = delta.y / interval;
                     if (Mathf.Abs(delta.x) > 0.8f)
-                        stride = 1 + Mathf.FloorToInt(run.Elapsed * 16) % 4;
+                        stride = 1 + Mathf.FloorToInt(run.Elapsed * 25) % 8;
                 }
                 else
                     BlendPixels(Mathf.RoundToInt(previous.x) - scroll, Mathf.RoundToInt(previous.y) - 7,
@@ -863,7 +868,7 @@ namespace SignalRun
                 DrawSpawnEffect(x, y, materialize);
 
             int stride = run.Runner.Grounded && Mathf.Abs(run.Runner.Velocity.x) > 20
-                ? 1 + Mathf.FloorToInt(run.Elapsed * 16) % 4 : 0;
+                ? 1 + Mathf.FloorToInt(strideDistance / 4) : 0;
             float landing = Mathf.Clamp01((landingEffectUntil - run.Elapsed) / 0.18f);
             if (landing > 0 && run.Runner.Grounded)
             {

@@ -166,7 +166,7 @@ namespace SignalRun
                         Box(203, 79, 68, 3, Gold);
                     break;
             }
-            int stride = runnerY == floor && runnerX != 229 ? 1 + Mathf.FloorToInt(phase * 32) % 4 : 0;
+            int stride = runnerY == floor && runnerX != 229 ? 1 + Mathf.FloorToInt(phase * 48) % 8 : 0;
             DrawPlayerSprite(runnerX, runnerY, levelIndex == 0 && phase > 0.26f ? -1 : 1, stride, runnerY == floor || (levelIndex == 4 && runnerY == 89), speed);
         }
 

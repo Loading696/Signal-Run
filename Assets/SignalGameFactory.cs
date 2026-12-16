@@ -517,7 +517,7 @@ namespace SignalRun
                     DrawChaseBattery(267, 83 + Mathf.RoundToInt(Mathf.InverseLerp(0.46f, 0.68f, phase) * 23), true);
             }
             DrawPlayerSprite(x, y, style == 0 && phase > 0.5f ? -1 : 1,
-                airborne ? 0 : 1 + tick % 4, !airborne, 100);
+                airborne ? 0 : 1 + (tick / 2) % 8, !airborne, 100);
 
         }
     }

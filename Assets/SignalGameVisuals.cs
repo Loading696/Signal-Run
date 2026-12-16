@@ -394,6 +394,11 @@ namespace SignalRun
             }
         }
 
+        // Contact, compression, passing, flight, then the opposite leg takes over.
+        private static readonly int[] FootOffset = { 4, 1, -2, -4, -4, -3, 0, 3 };
+        private static readonly int[] FootLift = { 0, 0, 0, 1, 2, 3, 3, 2 };
+        private float strideDistance;
+
         private void DrawPlayerSprite(int x, int y, int facing, int stride, bool grounded,
             float verticalSpeed = 0, float landing = 0, float ghostOpacity = 0, float reveal = 1)
         {
@@ -424,42 +429,107 @@ namespace SignalRun
                 }
             }
 
-            int feet = grounded ? stride : verticalSpeed < 0 ? 2 : 4;
-            int rise = feet == 2 ? 2 : feet == 4 ? 1 : 0;
-            int squash = grounded && landing > 0.6f ? 2 : 0;
-            int shoulder = y - 10 + squash - (grounded && stride == 2 ? 1 : 0);
-            int head = shoulder - 6;
-            int front = x + facing * (stride != 0 || !grounded ? 1 : 0);
-            int drive = feet == 1 || feet == 4 ? facing * 2 : 0;
-            int rear = x - 2 - drive;
-            int fore = x + 1 + drive;
+            // Animate on the local pixel grid. The pivot stays at the simulated feet.
+            int phase = Mathf.Max(0, stride - 1) % 8;
+            bool moving = grounded && stride > 0;
+            float clock = mode == ScreenMode.Briefing || mode == ScreenMode.Introduction
+                ? Time.unscaledTime : run.Elapsed;
+            bool idle = grounded && !moving && landing <= 0;
+            int breath = idle && Mathf.Repeat(clock, 2.4f) > 1.55f ? 1 : 0;
+            int compress = grounded ? Mathf.RoundToInt(landing * landing * 3) : 0;
+            int bob = moving ? (phase % 4 == 1 ? 1 : phase % 4 == 3 ? -1 : 0) : 0;
+            int shoulder = y - 10 + compress + breath + bob;
+            int lean = moving ? 1 : 0;
+            int nearFoot = -2, farFoot = 2, nearLift = 0, farLift = 0;
+            int swing = 0, gloveY = 4;
+            if (moving)
+            {
+                nearFoot = FootOffset[phase];
+                nearLift = FootLift[phase];
+                farFoot = FootOffset[(phase + 4) % 8];
+                farLift = FootLift[(phase + 4) % 8];
+                swing = -nearFoot;
+                gloveY = 4 - Mathf.Abs(swing) / 2;
+            }
+            else if (!grounded)
+            {
+                if (verticalSpeed < -45)
+                {
+                    nearFoot = -4; farFoot = 2; farLift = 3;
+                    swing = 4; gloveY = 0; lean = 1;
+                }
+                else if (verticalSpeed < 45)
+                {
+                    nearFoot = -3; farFoot = 3; nearLift = 2; farLift = 2;
+                    swing = -4; gloveY = 2;
+                }
+                else
+                {
+                    nearFoot = 2; farFoot = -3; farLift = 1;
+                    swing = -5; gloveY = 0;
+                }
+            }
+            else if (compress > 0)
+            {
+                nearFoot = -3; farFoot = 3; swing = -3;
+                gloveY = 3; lean = 1;
+            }
+
+            // Offsets always describe a right-facing pose, including the backpack and boots.
+            void Part(int offset, int top, int width, int height, Color32 color)
+            {
+                int left = facing > 0 ? x + offset : x - offset - width + 1;
+                PixelBlock(left, top, width, height, color);
+            }
+
+            void Leg(int foot, int lift, bool near)
+            {
+                int hip = shoulder + 5;
+                int ankle = y - 2 - lift;
+                int knee = (hip + ankle) / 2;
+                int bend = foot / 2 + (lift > 0 ? 1 : 0);
+                Part(bend - 1, hip, 3, Mathf.Max(1, knee - hip + 1), near ? Steel : Slate);
+                Part(Mathf.Min(bend, foot) - 1, knee, Mathf.Abs(bend - foot) + 2, 2, near ? MutedText : Steel);
+                Part(foot - 1, knee, 3, Mathf.Max(1, ankle - knee + 1), near ? Steel : Slate);
+                Part(foot - 1, ankle, 4, 2, near ? Slate : Steel);
+                Part(foot, ankle, 3, 1, near ? Teal : MutedText);
+            }
+
+            void Arm(int reach, int drop, bool near)
+            {
+                int hand = reach + 1;
+                int elbow = reach / 2 - 1;
+                Part(Mathf.Min(elbow, lean) - 1, shoulder + 1, Mathf.Abs(lean - elbow) + 2, 3, near ? Steel : Slate);
+                Part(Mathf.Min(hand, elbow) - 1, shoulder + 2, Mathf.Abs(hand - elbow) + 2, 2, near ? MutedText : Steel);
+                Part(hand - 1, shoulder + Mathf.Min(drop, 2), 2, Mathf.Abs(drop - 2) + 1, near ? MutedText : Steel);
+                Part(hand - 1, shoulder + drop, 3, 2, near ? White : MutedText);
+            }
+
             void PaintPose()
             {
-                PixelBlock(rear, shoulder + 5, 3, y - shoulder - 5 - rise, Slate);
-                PixelBlock(fore, shoulder + 5, 3, y - shoulder - 5, Steel);
-                PixelBlock(rear - 1, y - 2 - rise, 4, 2, Steel);
-                PixelBlock(fore, y - 2, 4, 2, Slate);
-                PixelBlock(fore + 1, y - 2, 3, 1, Teal);
+                Leg(farFoot, farLift, false);
+                Leg(nearFoot, nearLift, true);
+                Arm(moving || !grounded ? -swing : 3, gloveY, false);
+                Part(-3, shoulder + 1, 7, 5, MutedText);
+                Part(-2 + lean, shoulder + 1, 5, 2, White);
+                Part(-3, shoulder + 5, 6, 1, Steel);
+                Part(-5 + lean, shoulder + 1, 2, 4, Slate);
+                Part(-5 + lean, shoulder + 1, 1, 3, Gold);
+                Arm(swing, gloveY, true);
 
-                PixelBlock(x - 4, shoulder + 1, 1, 4, Steel);
-                PixelBlock(x - 3, shoulder + 1, 7, 5, MutedText);
-                PixelBlock(x - 2, shoulder + 1, 5, 2, White);
-                int pack = x - facing * 4 - 1;
-                PixelBlock(pack, shoulder + 1, 2, 4, Slate);
-                PixelBlock(pack + 1, shoulder + 1, 1, 3, Gold);
-                PixelBlock(x + facing * 3 - 1, shoulder + 3 + feet % 2, 3, 2, White);
-
-                PixelBlock(front - 4, head + 1, 9, 5, Steel);
-                PixelBlock(front - 3, head, 7, 5, White);
-                PixelBlock(front - 4, head + 2, 9, 3, White);
-                PixelBlock(front - 3, head - 1, 7, 1, MutedText);
-                PixelBlock(front - 4, head + 5, 9, 2, Steel);
-                int visor = front + (facing > 0 ? -1 : -4);
-                PixelBlock(visor, head + 2, 6, 3, Ink);
-                bool blink = grounded && stride == 0 && Mathf.Repeat(Time.unscaledTime, 3.2f) > 3.06f;
-                PixelBlock(visor + 1, head + 3, 4, 1, blink ? Steel : Teal);
+                int head = shoulder - 6;
+                Part(lean - 4, head + 1, 9, 5, Steel);
+                Part(lean - 3, head, 7, 5, White);
+                Part(lean - 4, head + 2, 9, 3, White);
+                Part(lean - 3, head - 1, 7, 1, MutedText);
+                Part(lean - 4, head + 5, 9, 2, Steel);
+                Part(lean - 3, head + 5, 5, 1, MutedText);
+                Part(lean - 4, head + 2, 2, 2, MutedText);
+                Part(lean - 1, head + 2, 6, 3, Ink);
+                bool blink = idle && Mathf.Repeat(clock, 3.2f) > 3.08f;
+                Part(lean, head + 3, 4, 1, blink ? Steel : Teal);
                 if (!blink)
-                    PixelBlock(visor + (facing > 0 ? 4 : 1), head + 2, 1, 2, White);
+                    Part(lean + 3, head + 2, 1, 2, White);
             }
 
             if (ghostOpacity == 0)
